@@ -53,6 +53,20 @@ html,body{margin:0;height:100%;background:#0d1724;overflow:hidden;font-family:va
 .hc.sel{transform:translateY(-18px) scale(1.06)}
 .hc.sel::after{content:"";position:absolute;inset:-6px;border:5px solid var(--cyan);border-radius:12px;box-shadow:0 0 18px var(--cyan);pointer-events:none}
 .hc.lift{opacity:.35}
+.hc{-webkit-touch-callout:none}
+.hc.hc.hold{transform:translateY(-24px) scale(1.08);z-index:3;animation:none}
+/* 长按手牌：说明面板（借 match-r01 提示框底） */
+#cinfo{position:absolute;left:40px;top:1500px;width:1000px;height:330px;z-index:25;display:none;pointer-events:none;background:url(../../lobby/handoff/match-r01/UI_FDLobby_Match_TipBox.png) 0 0/100% 100%;filter:drop-shadow(0 10px 20px #000c);transform-origin:var(--ax) 100%;animation:ciIn .14s cubic-bezier(.2,.8,.3,1.3) both}
+#cinfo.on{display:block}
+@keyframes ciIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+#cinfo::after{content:"";position:absolute;top:100%;left:var(--ax);margin-left:-18px;border:18px solid transparent;border-top-color:#2a3d55}
+#cinfo .cg{position:absolute;left:50px;top:36px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9fe8,#c22fa8 60%,#7a1468);border:4px solid #fff;color:#fff;font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #5a0f4c}
+#cinfo .nm{position:absolute;left:132px;top:68px;transform:translateY(-50%);font-size:44px;font-weight:900;color:#FFD45C;white-space:nowrap}
+#cinfo .rl{display:inline-block;margin-left:18px;padding:4px 14px;border-radius:6px;font-size:24px;color:#fff;vertical-align:6px}
+#cinfo .sk{position:absolute;left:50px;top:120px;font-size:30px;font-weight:900;color:#2FD3E0}
+#cinfo .ds{position:absolute;left:50px;right:50px;top:162px;font-size:28px;line-height:1.45;font-weight:700;color:#e9eef4}
+#cinfo .stt{position:absolute;left:50px;right:50px;bottom:30px;font-size:24px;font-weight:700;color:#9fb3cc;white-space:nowrap}
+#cinfo .stt b{color:#fff;margin-right:26px}
 .hc.deal{animation:deal .26s cubic-bezier(.2,.8,.3,1) both}
 @keyframes deal{from{transform:translate(var(--dx),40px) scale(.55);opacity:0}to{transform:none;opacity:1}}
 #next{position:absolute;left:36px;top:1890px;width:124px;height:178px}
@@ -155,6 +169,7 @@ html,body{margin:0;height:100%;background:#0d1724;overflow:hidden;font-family:va
   <div class="t mm" style="left:98px;top:1872px;font-size:20px;color:#c9d3dd">下一张</div>
   <div id="next"></div><div id="nextCd"></div>
   <div id="hand"></div>
+  <div id="cinfo"></div>
   <div id="gem"></div><div id="gemN">5</div><div id="x2">×2</div>
   <div id="ebar"><div id="efill"></div><div id="esegs"></div></div>
   <div id="drag"></div>
@@ -190,6 +205,7 @@ const CARDS={
  flag:{name:"旗帜式小队",cost:2,role:"小队",art:"noart",hp:190,dmg:60,itv:.9,rng:.8,spd:2,size:0,n:3,fly:true},
  geara:{name:"基拉·多加",cost:3,role:"射手",art:"noart",hp:220,dmg:45,itv:.5,rng:6.5,spd:1.5,size:1,n:1}
 };
+const INFO={missile:["飞弹齐射","命中的机体和建筑被击晕 0.5 秒，可以打断蓄力（如高达X 的卫星炮）和冲锋。"],char:["红色彗星","直行 2.5 米后以 2 倍速冲锋，第一击伤害翻倍。被击晕、瘫痪会打断冲锋。"],drop:["大气圈降下","可以投放到全场任意位置。三台渣古落地时对半径 1.6 米造成 60 点冲击。"],gundam:["盾牌防御","自带 330 点盾值，伤害先扣盾。敌人靠近 1 米内时从光束步枪切换成光束军刀。"],freedom:["全弹发射","展开全部武装，锁定前方扇形内最多 5 个目标，每个造成 100 伤害并瘫痪 0.5 秒。"],mega:["舰炮支援","战舰的主炮从天而降，对半径 2.5 米造成高额伤害，对建筑伤害为 35%。"],exia:["TRANS-AM","生命首次低于一半时自动发动，6 秒内移速、攻速提升；结束后粒子耗尽，减速 4 秒。"],x:["卫星炮","只攻击建筑。展开蓄力 4 秒后发射直线贯穿的卫星炮，蓄力中受到的伤害增加，可以被打断。"],guncannon:["240mm 加农炮","用肩部加农炮在中距离持续输出，射程比侧塔短。"],dynames:["GN 狙击步枪","射程比侧塔更远，可以隔着河道狙击。对建筑伤害减半。"],psycho:["要塞降临","以移动要塞形态从天而降，落地冲击半径 2.2 米造成 240 伤害；之后用扩散米加粒子炮清扫身边。"],maganac:["人海围攻","一次出 8 台，围住单体大个子打。每台都很脆，怕范围伤害。"],flag:["编队飞行","三台超限旗帜式直接飞过河道，速度全场最快。"],geara:["光束机枪","远距离快速连射，适合点掉小队。很脆，飞弹齐射一发带走。"]};
 const PRESETS=[{name:"原版",cards:["missile","char","drop","gundam","freedom","mega","exia","x"]},{name:"远程",cards:["missile","dynames","drop","gundam","freedom","guncannon","mega","x"]},{name:"诱饵套",cards:["flag","char","drop","maganac","geara","dynames","gundam","psycho"]}];
 const TIPS=["自由的全弹发射能同时瘫痪 5 台机体","飞弹齐射能打断高达X 的卫星炮蓄力","渣古降下可以扔到全场任何地方","能天使血量低于一半会自动发动 TRANS-AM","马格亚那克队人多，正好克制单体刺客","高达的盾能挡下一次大伤害","最后 60 秒和加时阶段能量恢复翻倍"];
 let ds={slot:0,decks:PRESETS.map(p=>p.cards.slice()),opp:1,ai:'新'};
@@ -416,16 +432,28 @@ function refill(i){const d=document.querySelector(`.hc[data-i="${i}"]`);if(!d)re
 let drag=null,ghost=null;   // ghost：战场上的落点预览 {k,x,y,ok}
 function toCanvas(e){const r=$('canvas').getBoundingClientRect();return [(e.clientX-r.left)/r.width*1080,(e.clientY-r.top)/r.height*2340]}
 function bindCard(d){
-  d.addEventListener('pointerdown',e=>{if(G.phase!=='play')return;const i=+d.dataset.i;drag={i,el:d,x0:e.clientX,y0:e.clientY,moved:false};try{d.setPointerCapture(e.pointerId)}catch(_){}});
+  d.addEventListener('contextmenu',e=>e.preventDefault());
+  d.addEventListener('pointerdown',e=>{if(G.phase!=='play')return;const i=+d.dataset.i;drag={i,el:d,x0:e.clientX,y0:e.clientY,moved:false};try{d.setPointerCapture(e.pointerId)}catch(_){}
+    const dr=drag;dr.lp=setTimeout(()=>{if(drag===dr&&!dr.moved){dr.info=true;showInfo(i)}},380)});
   d.addEventListener('pointermove',e=>{if(!drag||drag.el!==d)return;const [cx,cy]=toCanvas(e);
-    if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>8){drag.moved=true;d.classList.add('lift');clearSel();
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>(drag.info?30:8)){drag.moved=true;clearTimeout(drag.lp);hideInfo();d.classList.add('lift');clearSel();
       const g=$('drag');g.innerHTML='';g.appendChild(cardEl(G.P.hand[drag.i]));g.style.display='block'}
     if(drag.moved){const g=$('drag');g.style.left=cx+'px';g.style.top=cy+'px';const inField=cy<1790&&cy>290;g.classList.toggle('mini',inField);
       ghost=inField?mkGhost(G.P.hand[drag.i],cx,cy-60):null}});
   const up=e=>{if(!drag||drag.el!==d)return;const dd=drag;drag=null;$('drag').style.display='none';d.classList.remove('lift');
+    clearTimeout(dd.lp);if(dd.info&&!dd.moved){hideInfo();return}
     if(!dd.moved){toggleSel(dd.i);return}
     const g=ghost;ghost=null;if(!g)return;tryPlay(dd.i,g)};
-  d.addEventListener('pointerup',up);d.addEventListener('pointercancel',()=>{drag=null;ghost=null;$('drag').style.display='none';d.classList.remove('lift')})}
+  d.addEventListener('pointerup',up);d.addEventListener('pointercancel',()=>{if(drag)clearTimeout(drag.lp);hideInfo();drag=null;ghost=null;$('drag').style.display='none';d.classList.remove('lift')})}
+// 长按手牌看说明（CR：按住卡牌在上方弹出名字和描述，松手收起；对局不暂停）
+const ROLEC={盾卫:'#2f6fd6',突击:'#d8443a',小队:'#3f9a3a',刺客:'#8a46c9',清群:'#18a3b4',攻城:'#d9831f',射手:'#c4572c',狙击:'#3c5bc0',战术:'#5d6b7c',支援:'#2f9c86'};
+function showInfo(i){const k=G.P.hand[i],c=CARDS[k],f=INFO[k]||[c.name,''],el=$('cinfo'),d=document.querySelector(`.hc[data-i="${i}"]`);
+  const st=c.tac?[['范围',c.tac.r+' 米'],['伤害',c.tac.dmg],['对建筑',Math.round(c.tac.bld*100)+'%']]:
+    [['生命',c.hp+(c.shield?' + 盾 '+c.shield:'')],['伤害',c.dmg],['射程',c.rng<1.5?'近战':c.rng+' 米'],['数量','×'+c.n],...(c.bOnly?[['目标','只打建筑']]:[])];
+  el.innerHTML=`<div class="cg">${c.cost}</div><div class="nm">${c.name}<span class="rl" style="background:${ROLEC[c.role]||'#5d6b7c'}">${c.role}</span></div>`+
+    `<div class="sk">${f[0]}</div><div class="ds">${f[1]}</div><div class="stt">${st.map(([a,b])=>`${a} <b>${b}</b>`).join('')}</div>`;
+  el.style.setProperty('--ax',(HX[i]+100-40)+'px');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');d&&d.classList.add('hold')}
+function hideInfo(){$('cinfo').classList.remove('on');document.querySelectorAll('.hc.hold').forEach(e=>e.classList.remove('hold'))}
 function mkGhost(k,cx,cy){const [x,y]=W(cx,cy);return {k,x,y,ok:canDeploy('P',k,x,y)}}
 function tryPlay(i,g){const k=G.P.hand[i],c=CARDS[k];
   if(!g.ok){toast(c.tac||c.anywhere?'超出场地':'只能放在己方半场');return false}
